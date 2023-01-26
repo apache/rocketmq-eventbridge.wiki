@@ -94,6 +94,7 @@ Push Manger的职责
 #### Push Manager如何管理和分配Worker与Rule-Target
 
 * 通过现有的event_target_runner表格，将EventRule分配给指定的Push Worker运行
+
 ![image](https://user-images.githubusercontent.com/8605835/214892415-934c00a2-a8e1-42f8-863b-c62c33331f7f.png)
 
 * 增加event_push_worker表管理所有的worker节点
