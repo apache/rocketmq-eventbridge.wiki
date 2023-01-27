@@ -18,18 +18,18 @@
 
 - Are there any problems with our current project?
 There are several problems in current RocketMQ EventBridge:
-  1. 开源EB使用时，需要同时部署rocketmq和rocketmq-connect，依赖过重；目前依赖的组件包括：EventBridge + RocketMQ + RocketMQ Connect Runtime + OpenMessagingConnector;
-  2. 缺少自己的Runtime，无法为EDA场景提供更好的服务，包括：
-  - 全链路追踪：对标传统同步调用，EDA场景下，支持全链路追踪查询是必不可少的功能，考虑与开源生态做好集成，包括Zipkin、Skywalking 、OpenTelemetry 等等；
-  - 异常策略、重试、死信：灵活的配置异常处理、重试、死信；
-  - 监控报警：是否有丰富的metrics，是否支持监控报警，是用户是否敢于用于生产的重要参考指标，考虑集成Prometheus；
-  - 反压与流控：核心目的是保护好下游，集成Sentinel 、Hystrix等；
-  - 使用友好：更丰富的SDK、与Spring boot 生态更好的融合，让用户使用成本更低；
+  1. Too much dependence：When using EventBridge, additional deployment of rocketmq and rocketmq-connect is required;
+  2. Without its own Runtime, EventBridge cannot provide better services for EDA scenarios, including:
+  - Tracing：Comparing with the traditional synchronous call, in the EDA scenario, it is an essential function to support full link tracking query. In addition, Tracing needs to be well integrated with the open source ecosystem (like Zipkin, Skywalking, OpenTelemetry, etc.), which cannot be supported by the existing RocketMQ Connect.
+  - Exception handling, retry, dead letter queue：Configure flexible exception handling, retry, dead letter queue.
+  - Monitoring & Alarm：Whether there are rich metrics, whether to support monitoring and alarm.
+  - Back pressure and flow control: Better protect the downstream.
+  - User-friendly：A richer SDK and better integration with the Spring boot ecosystem allow users to use it at a lower cost;
 
 
 - What can we benefit from the proposed changes?
-  1. 降低外部服务的依赖；
-  2. 提供更好的EDA集成体验；
+  1. Reduce dependence on external services.
+  2. Provide better EDA integration experience.
 
 ## Goals
 
@@ -138,9 +138,9 @@ This proposal needs to modify the API specification of MessageStore to add async
 
 We split this proposal into several tasks:
 
-- Task1: Add asynchronous interfaces to MessageStore.
-- Task2: Implement tiered storage.
-- Task3: Implement tiered storage metadata migration to access messages from other Brokers.
+- Task1: Push Runtime 实现；
+- Task2: Push Runtime Manger 实现；
+- Task3: Push Runtime 与 Openmessaging Connect 生态集成；
 
 ## Rejected Alternatives
 
