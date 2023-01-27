@@ -35,15 +35,15 @@ There are several problems in current RocketMQ EventBridge:
 
 - What problem is this proposal designed to solve?
 
-  1. 设计 Runtime的运行链路；
-  2. 设计 Runtime的SPI；
-  3. 设计 Runtime的管控；
+  1. Design the running link of Runtime.
+  2. Design the SPI of Runtime.
+  3. Design the control of Runtime.
 
 ## Non-Goals
 
 - What problem is this proposal NOT designed to solve?
 
-  1. Runtime的生命周期管理，包括如何创建/修改/删除；
+  1. Runtime life cycle management, including how to create/modify/delete.
 
 - Are there any limits to this proposal?
 
@@ -52,66 +52,38 @@ There are several problems in current RocketMQ EventBridge:
 ## Changes
 
 ### Architecture
-* 事件网关，会接收用户发送给EventBridge的事件，并将事件投递给内置的存储，例如：RocketMQ.
-* 当用户配置Rule来订阅事件总线上的事件时，Push Runtime则会监听Rule关联的BUS，一旦BUS上收到事件，则将事件推送到Rule指定的Target；
-* 如果Rule上配置了过滤和转换，则在推送前，对事件进行前置处理；
+* The event gateway will receive the events sent by the user to EventBridge, and deliver the events to the built-in storage, for example: RocketMQ.
+* When the user configures a Rule to subscribe to events on the event bus, Push Runtime will listen to the BUS associated with the Rule, and once an event is received on the Bus, it will push the event to the Target specified by the Rule.
+* If filtering and conversion are configured on the Rule, the event will be pre-processed before pushing.
 
 ![image](https://user-images.githubusercontent.com/8605835/215020214-bb518929-34ad-43dd-9d86-83949cc7f94c.png)
 
-#### Push Runtime 运行链路分析
-* 监听当前Runtime需要处理的EventRule,以及EventRule关联的BUS；
-* 通过long pooling监听MQ组件，
-* 当监听到新的事件产生，则立即将事件写入本地Buffer，监听组件继续监听后续的事件；（事件推送不阻塞监听线程）
-* Poll组件从Buffer中获取事件，并且根据上下文信息（Rule），对事件进行过滤和转换，然后发送给SinkConnector;
-* Put可以是异步操作，也可以是同步操作；Runtime每次提交位点之前，会调用PreCommit获取当前事件成功提交的offset，然后通过MQ监听组件，提交位点；
 
-![image](https://user-images.githubusercontent.com/8605835/215031179-9d2c8b7d-f6e6-416e-b88a-e4bf348ac9af.png)
-
-
-#### Push Runtime 如何监听EventBus
-这里存在两种方式：
-* 方案1-独立模式：每一个Rule单独创建一个MQ的订阅，去监听Rule关联的BUS是否有事件产生；这种模式下，每一个Rule订阅都是一个独立的任务；
+#### How Push Runtime listens to EventBus
+There are two ways here:
+* Solution 1-Independent mode: each Rule creates an MQ subscription separately to monitor whether there is an event on the BUS associated with the Rule; in this mode, each Rule subscription is an independent task.
 
 ![image](https://user-images.githubusercontent.com/8605835/215031020-39da4dc9-22a0-4448-8d56-c1734b114c4c.png)
 
-* 方案2-共享模式：Push Worker中由一个统一的组件，去监听分配给当前Worker的所有Rule关联的BUS；如果监听的BUS有事件产生，则将事件分发给指定的Rule，进行过滤和转换，最终通过Sink Connector推送给Target端；
+* Solution 2-Sharing mode: A unified component in the Push Worker monitors the BUS associated with all Rules assigned to the current Worker; if an event occurs on the monitored BUS, the event is distributed to the specified Rule for filtering and conversion. Finally, it is pushed to the Target side through the Sink Connector;
 
 ![image](https://user-images.githubusercontent.com/8605835/215031099-2729eacc-93a8-4b6f-a633-5f25a009df73.png)
 
-
-由于EventRule不同于Streaming的场景，大部分时候，Rule监听的BUS可能没有事件；为了降低监听MQ的成本，推荐方案2: Push Runtime中由一个统一的组件，去监听分配给当前Worker的所有Rule，共享资源。
+Since the EventRule is different from the Streaming scenario, most of the time, there may be no events on the BUS monitored by the Rule; in order to reduce the cost of monitoring MQ, the recommended solution 2: a unified component in the Push Runtime monitors all the Rules assigned to the current Worker and share the resource.
 
 #### Push Runtime Manager
 
-问题分析
-* 如果每一个运行的Push Runtime需要加载所有的Rule，则当Rule越来越多时，Push runtime无法水平扩容，会成为瓶颈。
-解决方案
-* Push Runtime Cluster只需要加载分配给他的Rule，按照Rule的定义，监听指定的BUS，一旦BUS上有事件产生，则将事件按照过滤规则进行过滤，并推送到目标端Target。
-Push Runtime Manager 的职责
-* 所有的Push Runtime 生命周期由Push Runtime Manger统一管理；
-* Rule如何分配给Push Runtime，由Push Runtime Manger统一来管理；
+Problem Analysis:
+* If each running Push Runtime needs to load all the rules, when there are more and more rules, the Push Runtime cannot be expanded horizontally and will become a bottleneck.
+
+Solution:
+* The Push Runtime Cluster only needs to load the Rule assigned to it, and listen to the specified BUS according to the definition of the Rule. Once an event occurs on the BUS, it will filter the event according to the filtering rules and push it to the target terminal Target.
+
+Responsibilities of the Push Runtime Manager:
+* All Push Runtime life cycles are managed by Push Runtime Manger.
+* How Rule is assigned to Push Runtime is managed by Push Runtime Manger.
 
 ![image](https://user-images.githubusercontent.com/8605835/215031450-8c4097a3-b267-42f6-a7a0-e9bcd30054ea.png)
-
-#### Push Runtime Manager如何给Push Runtime分配Rule
-
-* 通过现有的event_target_runner表格，将EventRule分配给指定的Push Runtime运行
-
-![image](https://user-images.githubusercontent.com/8605835/215028266-d88edb1c-13c7-4571-bcb9-c71bf03301ad.png)
-
-* 增加event_push_worker表管理所有的worker节点
-
-![image](https://user-images.githubusercontent.com/8605835/215028318-0e811e29-ea29-498b-a438-d27ba4cb5807.png)
-
-
-Push Manager 根据每个Worker的负载（如CPU、Memeory、Push延迟时间、线程池剩余大小）等Metrics信息给Rule-Target分配Worker，前期可以根据每个Worker分配的Rule- Target数量均匀分配；
-
-#### Push Worker如何获取分配给他的Rule-Target
-
-* Worker可以提前创建好，然后配置到event_push_worker表中。如果底层基础设置支持自动创建容器的能力，则可以通过PushManager调用基础设施服务，动态创建Worker，并自动注册到event_push_worker表。
-* 所有创建好的Worker都有一个系统变量：worker-name，来指定当前worker的信息。Worker在启动的时候，可以根据worker-name来获取分配给他的Rule-Target。
-* 另外，运行过程中Rule-Target信息会发生变化，这个时候，PushManger需要将最新的变化的Rule-Target信息，通知给对应的Worker，Worker收到通知后，重新加载最新的Rule-Target。
-
 
 ### Interface Design/Change
 
@@ -138,8 +110,38 @@ This proposal needs to modify the API specification of MessageStore to add async
 
 We split this proposal into several tasks:
 
-- Task1: Push Runtime 实现；
+- Task1: Push Runtime Implementation.
+
+* Monitor the EventRule that needs to be processed by the current Runtime, and the Bus associated with the EventRule.
+* Monitor the MQ component through long pooling. When a new event is detected, it will immediately write the event to the local Buffer, and the monitoring component will continue to monitor subsequent events; (event push does not block the listening thread)
+* The Poll component obtains events from the Buffer, and according to the context information (Rule), filters and converts the events, and then sends them to the SinkConnector.
+* Put can be an asynchronous operation or a synchronous operation.
+* Before the Runtime submits the site each time, it will call PreCommit to obtain the offset successfully submitted by the current event, and then submit the site through the MQ monitoring component.
+
+![image](https://user-images.githubusercontent.com/8605835/215031179-9d2c8b7d-f6e6-416e-b88a-e4bf348ac9af.png)
+
 - Task2: Push Runtime Manger 实现；
+
+#### Push Runtime Manager如何给Push Runtime分配Rule
+
+* 通过现有的event_target_runner表格，将EventRule分配给指定的Push Runtime运行
+
+![image](https://user-images.githubusercontent.com/8605835/215028266-d88edb1c-13c7-4571-bcb9-c71bf03301ad.png)
+
+* 增加event_push_worker表管理所有的worker节点
+
+![image](https://user-images.githubusercontent.com/8605835/215028318-0e811e29-ea29-498b-a438-d27ba4cb5807.png)
+
+
+Push Manager 根据每个Worker的负载（如CPU、Memeory、Push延迟时间、线程池剩余大小）等Metrics信息给Rule-Target分配Worker，前期可以根据每个Worker分配的Rule- Target数量均匀分配；
+
+#### Push Worker如何获取分配给他的Rule-Target
+
+* Worker可以提前创建好，然后配置到event_push_worker表中。如果底层基础设置支持自动创建容器的能力，则可以通过PushManager调用基础设施服务，动态创建Worker，并自动注册到event_push_worker表。
+* 所有创建好的Worker都有一个系统变量：worker-name，来指定当前worker的信息。Worker在启动的时候，可以根据worker-name来获取分配给他的Rule-Target。
+* 另外，运行过程中Rule-Target信息会发生变化，这个时候，PushManger需要将最新的变化的Rule-Target信息，通知给对应的Worker，Worker收到通知后，重新加载最新的Rule-Target。
+
+
 - Task3: Push Runtime 与 Openmessaging Connect 生态集成；
 
 ## Rejected Alternatives
