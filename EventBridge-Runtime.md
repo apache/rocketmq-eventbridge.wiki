@@ -87,30 +87,30 @@ Responsibilities of the Push Runtime Manager:
 
 ### Interface Design/Change
 
-- Method signature changes -- Add some async function in the Store module.
+- Method signature changes -- Nothing specific.
 - Method behavior changes -- Nothing specific.
 - CLI command changes -- Nothing specific.
 - Log format or content changes -- Nothing specific.
 
-问题分析：
-* EventBridge是一个开放的架构，事件网关接收到的事件不一定会存储到RocketMQ，所以PushWorker在设计的时候，需要支持监听不同的MQ，因此这里我们需要定义一套标准的SPI，基于SPI实现不同的MQ监听组件；
-* PushWorker在BUS上监听到事件之后，会对事件进行过滤和转换，最终将事件推送到Rule中指定的目标端。推送之前，还会对事件进行过滤和转换，这些过程都需要定义好SPI，以便后期进行扩展，同时方便生态合作伙伴进行共建。
+Problem Analysis:
+* EventBridge is an open architecture. The events received by the event gateway may not be stored in RocketMQ. Therefore, when designing PushWorker, it needs to support monitoring of different MQs. Therefore, we need to define a set of standard SPIs here, and implement different MQ monitoring component;
+* After Push Runtime listens to the event on the Bus, it will filter and convert the event, and finally push the event to the destination specified in the Rule. Before pushing, events will be filtered and converted. These processes need to define SPI for later expansion and facilitate the co-construction of ecological partners.
 
-解决方案：
-目前，OpenMessaging Connect API 已经定义了完整的SPI，并拥有一定的生态。所以，我们考虑复用OpenMessaging Connect API作为我们标准的SPI。
+Solution:
+At present, the OpenMessaging Connect API has defined a complete SPI and has a certain ecology. So, we consider to reuse OpenMessaging Connect API as our standard SPI.
 
 ![image](https://user-images.githubusercontent.com/8605835/215031592-53102767-d6ca-4e2e-aaff-1c7fd1ee05f9.png)
 
 
 ### Compatibility, Deprecation, and Migration Plan
 
-This proposal needs to modify the API specification of MessageStore to add asynchronous interfaces. This only involves changes inside the server side, without relying on a specific client version or changing the way that client is used. It is completely transparent to applications connected to RocketMQ.
+This proposal do not needs to modify the API specification. This only add new runtime component to EventBridge.
 
 ### Implementation Outline
 
 We split this proposal into several tasks:
 
-- Task1: Push Runtime Implementation.
+- Task1: Push Runtime Implementation
 
 * Monitor the EventRule that needs to be processed by the current Runtime, and the Bus associated with the EventRule.
 * Monitor the MQ component through long pooling. When a new event is detected, it will immediately write the event to the local Buffer, and the monitoring component will continue to monitor subsequent events; (event push does not block the listening thread)
@@ -120,29 +120,28 @@ We split this proposal into several tasks:
 
 ![image](https://user-images.githubusercontent.com/8605835/215031179-9d2c8b7d-f6e6-416e-b88a-e4bf348ac9af.png)
 
-- Task2: Push Runtime Manger 实现；
+- Task2: Push Runtime Manger Implementation
 
-#### Push Runtime Manager如何给Push Runtime分配Rule
+#### How does Push Runtime Manager assign Rules to Push Runtime
 
-* 通过现有的event_target_runner表格，将EventRule分配给指定的Push Runtime运行
+* Assign the EventRule to the specified Push Runtime through the existing table of event_target_runner.
 
 ![image](https://user-images.githubusercontent.com/8605835/215028266-d88edb1c-13c7-4571-bcb9-c71bf03301ad.png)
 
-* 增加event_push_worker表管理所有的worker节点
+* Add event_push_worker table to manage all worker nodes
 
 ![image](https://user-images.githubusercontent.com/8605835/215028318-0e811e29-ea29-498b-a438-d27ba4cb5807.png)
 
+The Push Manager assigns Workers to the Rule-Targets according to the Metrics information such as the load of each Worker (such as CPU, Memeory, Push delay time, and the remaining size of the thread pool). In the early stage, it can be evenly distributed according to the number of Rule-Targets assigned to each Worker;
 
-Push Manager 根据每个Worker的负载（如CPU、Memeory、Push延迟时间、线程池剩余大小）等Metrics信息给Rule-Target分配Worker，前期可以根据每个Worker分配的Rule- Target数量均匀分配；
+#### How does Push Worker obtain the Rule-Target assigned to it
 
-#### Push Worker如何获取分配给他的Rule-Target
+* Workers can be created in advance and then configured in the event_push_worker table. If the underlying infrastructure supports the ability to automatically create containers, you can call infrastructure services through PushManager, dynamically create Workers, and automatically register them in the event_push_worker table.
+* All created Workers have a system variable: worker-name, to specify the information of the current worker. When the Worker starts, it can obtain the Rule-Target assigned to it according to the worker-name.
+* In addition, the Rule-Target information will change during the running process. At this time, PushManger needs to notify the corresponding Worker of the latest changed Rule-Target information. After receiving the notification, the Worker reloads the latest Rule-Target.
 
-* Worker可以提前创建好，然后配置到event_push_worker表中。如果底层基础设置支持自动创建容器的能力，则可以通过PushManager调用基础设施服务，动态创建Worker，并自动注册到event_push_worker表。
-* 所有创建好的Worker都有一个系统变量：worker-name，来指定当前worker的信息。Worker在启动的时候，可以根据worker-name来获取分配给他的Rule-Target。
-* 另外，运行过程中Rule-Target信息会发生变化，这个时候，PushManger需要将最新的变化的Rule-Target信息，通知给对应的Worker，Worker收到通知后，重新加载最新的Rule-Target。
+- Task3: Push Runtime and Openmessaging Connect Ecological Integration
 
-
-- Task3: Push Runtime 与 Openmessaging Connect 生态集成；
 
 ## Rejected Alternatives
 
