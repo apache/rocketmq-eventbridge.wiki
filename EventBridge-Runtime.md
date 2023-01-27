@@ -140,7 +140,8 @@ The Push Manager assigns Workers to the Rule-Targets according to the Metrics in
 * All created Workers have a system variable: worker-name, to specify the information of the current worker. When the Worker starts, it can obtain the Rule-Target assigned to it according to the worker-name.
 * In addition, the Rule-Target information will change during the running process. At this time, PushManger needs to notify the corresponding Worker of the latest changed Rule-Target information. After receiving the notification, the Worker reloads the latest Rule-Target.
 
-- Task3: Push Runtime and Openmessaging Connect Ecological Integration
+- Task3: Push Runtime and Openmessaging Connect Ecological Integration.
+* When developing and designing Push Runtime, rely on the API of Openmessaging Connect.
 
 
 ## Rejected Alternatives
