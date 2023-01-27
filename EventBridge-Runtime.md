@@ -91,8 +91,7 @@ Push Runtime Manager 的职责
 * 所有的Push Runtime 生命周期由Push Runtime Manger统一管理；
 * Rule如何分配给Push Runtime，由Push Runtime Manger统一来管理；
 
-![image](https://user-images.githubusercontent.com/8605835/215028836-5125e394-7472-4d7e-bee2-fdb89f9974a3.png)
-
+![image](https://user-images.githubusercontent.com/8605835/215031450-8c4097a3-b267-42f6-a7a0-e9bcd30054ea.png)
 
 #### Push Runtime Manager如何给Push Runtime分配Rule
 
@@ -128,7 +127,7 @@ Push Manager 根据每个Worker的负载（如CPU、Memeory、Push延迟时间�
 解决方案：
 目前，OpenMessaging Connect API 已经定义了完整的SPI，并拥有一定的生态。所以，我们考虑复用OpenMessaging Connect API作为我们标准的SPI。
 
-![image](https://user-images.githubusercontent.com/8605835/215029052-f54289d0-9e58-49ec-b84e-711bb2d25c7a.png)
+![image](https://user-images.githubusercontent.com/8605835/215031592-53102767-d6ca-4e2e-aaff-1c7fd1ee05f9.png)
 
 
 ### Compatibility, Deprecation, and Migration Plan
