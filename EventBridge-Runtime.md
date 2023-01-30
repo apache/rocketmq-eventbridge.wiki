@@ -110,7 +110,7 @@ This proposal do not needs to modify the API specification. This only add new ru
 
 We split this proposal into several tasks:
 
-- Task1: Push Runtime Implementation
+Task1: Push Runtime Implementation
 
 * Monitor the EventRule that needs to be processed by the current Runtime, and the Bus associated with the EventRule.
 * Monitor the MQ component through long pooling. When a new event is detected, it will immediately write the event to the local Buffer, and the monitoring component will continue to monitor subsequent events; (event push does not block the listening thread)
@@ -120,7 +120,7 @@ We split this proposal into several tasks:
 
 ![image](https://user-images.githubusercontent.com/8605835/215031179-9d2c8b7d-f6e6-416e-b88a-e4bf348ac9af.png)
 
-- Task2: Push Runtime Manger Implementation
+Task2: Push Runtime Manger Implementation
 
 #### How does Push Runtime Manager assign Rules to Push Runtime
 
@@ -140,7 +140,8 @@ The Push Manager assigns Workers to the Rule-Targets according to the Metrics in
 * All created Workers have a system variable: worker-name, to specify the information of the current worker. When the Worker starts, it can obtain the Rule-Target assigned to it according to the worker-name.
 * In addition, the Rule-Target information will change during the running process. At this time, PushManger needs to notify the corresponding Worker of the latest changed Rule-Target information. After receiving the notification, the Worker reloads the latest Rule-Target.
 
-- Task3: Push Runtime and Openmessaging Connect Ecological Integration.
+Task3: Push Runtime and Openmessaging Connect Ecological Integration.
+
 * When developing and designing Push Runtime, rely on the API of Openmessaging Connect.
 
 
