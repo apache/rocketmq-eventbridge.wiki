@@ -65,11 +65,11 @@ There are two ways here:
 
 ![image](https://user-images.githubusercontent.com/8605835/215031020-39da4dc9-22a0-4448-8d56-c1734b114c4c.png)
 
-* Solution 2-Sharing mode: A unified component in the Push Worker monitors the BUS associated with all Rules assigned to the current Worker; if an event occurs on the monitored BUS, the event is distributed to the specified Rule for filtering and conversion. Finally, it is pushed to the Target side through the Sink Connector;
+* Solution 2-Sharing mode: A unified component in the Push runtimer monitors the BUS associated with all Rules assigned to the current runtimer; if an event occurs on the monitored BUS, the event is distributed to the specified Rule for filtering and conversion. Finally, it is pushed to the Target side through the Sink Connector;
 
 ![image](https://user-images.githubusercontent.com/8605835/215031099-2729eacc-93a8-4b6f-a633-5f25a009df73.png)
 
-Since the EventRule is different from the Streaming scenario, most of the time, there may be no events on the BUS monitored by the Rule; in order to reduce the cost of monitoring MQ, the recommended solution 2: a unified component in the Push Runtime monitors all the Rules assigned to the current Worker and share the resource.
+Since the EventRule is different from the Streaming scenario, most of the time, there may be no events on the BUS monitored by the Rule; in order to reduce the cost of monitoring MQ, the recommended solution 2: a unified component in the Push Runtime monitors all the Rules assigned to the current runtimer and share the resource.
 
 #### Push Runtime Manager
 
@@ -93,7 +93,7 @@ Responsibilities of the Push Runtime Manager:
 - Log format or content changes -- Nothing specific.
 
 Problem Analysis:
-* EventBridge is an open architecture. The events received by the event gateway may not be stored in RocketMQ. Therefore, when designing PushWorker, it needs to support monitoring of different MQs. Therefore, we need to define a set of standard SPIs here, and implement different MQ monitoring component;
+* EventBridge is an open architecture. The events received by the event gateway may not be stored in RocketMQ. Therefore, when designing Push runtimer, it needs to support monitoring of different MQs. Therefore, we need to define a set of standard SPIs here, and implement different MQ monitoring component;
 * After Push Runtime listens to the event on the Bus, it will filter and convert the event, and finally push the event to the destination specified in the Rule. Before pushing, events will be filtered and converted. These processes need to define SPI for later expansion and facilitate the co-construction of ecological partners.
 
 Solution:
@@ -128,17 +128,18 @@ Task2: Push Runtime Manger Implementation
 
 ![image](https://user-images.githubusercontent.com/8605835/216935839-95c6580c-ff4b-453a-94db-e8cb26df8759.png)
 
-* Add event_runtimer table to manage all worker nodes
+* Add event_runtimer table to manage all runtimer nodes
 
-![image](https://user-images.githubusercontent.com/8605835/216936039-452b9baf-959b-47bc-aee4-76cffb876df0.png)
+![image](https://user-images.githubusercontent.com/8605835/216936337-5091c3cf-d5ae-41ae-a126-50126a5abe3b.png)
 
-The Push Manager assigns Workers to the Rule-Targets according to the Metrics information such as the load of each Worker (such as CPU, Memeory, Push delay time, and the remaining size of the thread pool). In the early stage, it can be evenly distributed according to the number of Rule-Targets assigned to each Worker;
 
-#### How does Push Worker obtain the Rule-Target assigned to it
+The Push Manager assigns runtimers to the Rule-Targets according to the Metrics information such as the load of each runtimer (such as CPU, Memeory, Push delay time, and the remaining size of the thread pool). In the early stage, it can be evenly distributed according to the number of Rule-Targets assigned to each runtimer;
 
-* Workers can be created in advance and then configured in the event_push_worker table. If the underlying infrastructure supports the ability to automatically create containers, you can call infrastructure services through PushManager, dynamically create Workers, and automatically register them in the event_push_worker table.
-* All created Workers have a system variable: worker-name, to specify the information of the current worker. When the Worker starts, it can obtain the Rule-Target assigned to it according to the worker-name.
-* In addition, the Rule-Target information will change during the running process. At this time, PushManger needs to notify the corresponding Worker of the latest changed Rule-Target information. After receiving the notification, the Worker reloads the latest Rule-Target.
+#### How does Push runtimer obtain the Rule-Target assigned to it
+
+* runtimers can be created in advance and then configured in the event_runtimer table. If the underlying infrastructure supports the ability to automatically create containers, you can call infrastructure services through PushManager, dynamically create runtimers, and automatically register them in the event_runtimer table.
+* All created runtimers have a system variable: runtimer-name, to specify the information of the current runtimer. When the runtimer starts, it can obtain the Rule-Target assigned to it according to the runtimer-name.
+* In addition, the Rule-Target information will change during the running process. At this time, PushManger needs to notify the corresponding runtimer of the latest changed Rule-Target information. After receiving the notification, the runtimer reloads the latest Rule-Target.
 
 * When developing and designing Push Runtime, rely on the API of Openmessaging Connect.
 
