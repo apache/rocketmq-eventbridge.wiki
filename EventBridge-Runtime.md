@@ -118,7 +118,7 @@ Task1: Push Runtime Implementation
 * Put can be an asynchronous operation or a synchronous operation.
 * Before the Runtime submits the site each time, it will call PreCommit to obtain the offset successfully submitted by the current event, and then submit the site through the MQ monitoring component.
 
-![image](https://user-images.githubusercontent.com/8605835/215031179-9d2c8b7d-f6e6-416e-b88a-e4bf348ac9af.png)
+![image](https://user-images.githubusercontent.com/8605835/216935242-e2094b0c-3e3a-4c40-b4fc-d8d31c4e69cd.png)
 
 Task2: Push Runtime Manger Implementation
 
