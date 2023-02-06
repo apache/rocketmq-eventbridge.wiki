@@ -83,7 +83,8 @@ Responsibilities of the Push Runtime Manager:
 * All Push Runtime life cycles are managed by Push Runtime Manger.
 * How Rule is assigned to Push Runtime is managed by Push Runtime Manger.
 
-![image](https://user-images.githubusercontent.com/8605835/215031450-8c4097a3-b267-42f6-a7a0-e9bcd30054ea.png)
+![image](https://user-images.githubusercontent.com/8605835/216872808-b7071249-152b-4d5b-bb69-84b4074231db.png)
+
 
 ### Interface Design/Change
 
@@ -99,7 +100,7 @@ Problem Analysis:
 Solution:
 At present, the OpenMessaging Connect API has defined a complete SPI and has a certain ecology. So, we consider to reuse OpenMessaging Connect API as our standard SPI.
 
-![image](https://user-images.githubusercontent.com/8605835/215031592-53102767-d6ca-4e2e-aaff-1c7fd1ee05f9.png)
+![image](https://user-images.githubusercontent.com/8605835/216873287-f5aa91df-7f8b-496c-ad7b-da09466f2fd5.png)
 
 
 ### Compatibility, Deprecation, and Migration Plan
