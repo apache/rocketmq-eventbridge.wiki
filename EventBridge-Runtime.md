@@ -83,8 +83,7 @@ Responsibilities of the Push Runtime Manager:
 * All Push Runtime life cycles are managed by Push Runtime Manger.
 * How Rule is assigned to Push Runtime is managed by Push Runtime Manger.
 
-![image](https://user-images.githubusercontent.com/8605835/216872808-b7071249-152b-4d5b-bb69-84b4074231db.png)
-
+![image](https://user-images.githubusercontent.com/8605835/216915120-4237d8cd-259c-4413-929e-85f6a32aa5a3.png)
 
 ### Interface Design/Change
 
