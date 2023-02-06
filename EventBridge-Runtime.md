@@ -126,11 +126,11 @@ Task2: Push Runtime Manger Implementation
 
 * Assign the EventRule to the specified Push Runtime through the existing table of event_target_runner.
 
-![image](https://user-images.githubusercontent.com/8605835/215028266-d88edb1c-13c7-4571-bcb9-c71bf03301ad.png)
+![image](https://user-images.githubusercontent.com/8605835/216935839-95c6580c-ff4b-453a-94db-e8cb26df8759.png)
 
-* Add event_push_worker table to manage all worker nodes
+* Add event_runtimer table to manage all worker nodes
 
-![image](https://user-images.githubusercontent.com/8605835/215028318-0e811e29-ea29-498b-a438-d27ba4cb5807.png)
+![image](https://user-images.githubusercontent.com/8605835/216936039-452b9baf-959b-47bc-aee4-76cffb876df0.png)
 
 The Push Manager assigns Workers to the Rule-Targets according to the Metrics information such as the load of each Worker (such as CPU, Memeory, Push delay time, and the remaining size of the thread pool). In the early stage, it can be evenly distributed according to the number of Rule-Targets assigned to each Worker;
 
