@@ -56,7 +56,7 @@ There are several problems in current RocketMQ EventBridge:
 * When the user configures a Rule to subscribe to events on the event bus, Push Runtime will listen to the Bus associated with the Rule, and once an event is received on the Bus, it will push the event to the Target specified by the Rule.
 * If filtering and conversion are configured on the Rule, the event will be pre-processed before pushing.
 
-![image](https://user-images.githubusercontent.com/8605835/215410080-2da2697b-e42c-453a-976a-0a65c7adfa4f.png)
+![image](https://user-images.githubusercontent.com/8605835/216872244-096b69f4-ab1f-40c3-b04e-82549e8b59e9.png)
 
 
 #### How Push Runtime listens to EventBus
