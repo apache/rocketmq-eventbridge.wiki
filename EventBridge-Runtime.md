@@ -37,7 +37,7 @@ There are several problems in current RocketMQ EventBridge:
 
   1. Design the running link of Runtime.
   2. Design the SPI of Runtime.
-  3. Design the control of Runtime.
+  3. Design the config of Runtime.
 
 ## Non-Goals
 
@@ -53,7 +53,7 @@ There are several problems in current RocketMQ EventBridge:
 
 ### Architecture
 * The event gateway will receive the events sent by the user to EventBridge, and deliver the events to the built-in storage: RocketMQ.
-* When the user configures a Rule to subscribe to events on the event bus, Push Runtime will listen to the BUS associated with the Rule, and once an event is received on the Bus, it will push the event to the Target specified by the Rule.
+* When the user configures a Rule to subscribe to events on the event bus, Push Runtime will listen to the Bus associated with the Rule, and once an event is received on the Bus, it will push the event to the Target specified by the Rule.
 * If filtering and conversion are configured on the Rule, the event will be pre-processed before pushing.
 
 ![image](https://user-images.githubusercontent.com/8605835/215410080-2da2697b-e42c-453a-976a-0a65c7adfa4f.png)
